@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collecte d'Images Géolocalisées - Media Intelligence</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-content">
+          <div class="logo-container">
+            <img src="images/logo.png" alt="Media Intelligence" class="logo" />
+            <div class="header-text">
+              <h1>Collecte d'Images Géolocalisées</h1>
+              <p class="description">
+                Documentez visuellement la pige affichage au Cameroun en
+                ajoutant des images avec leur localisation précise.
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="form-section">
+        <h2>Nouvelle Collecte</h2>
+        <form id="collection-form">
+          <!-- NOUVEAU CHAMP COLLECTEUR -->
+          <div class="form-group">
+            <label for="collector-name">Nom du Collecteur *</label>
+            <input
+              type="text"
+              id="collector-name"
+              placeholder="Entrez votre nom complet"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="region">Région *</label>
+            <select id="region" required>
+              <option value="">Sélectionnez une région</option>
+              <option value="Adamaoua">Adamaoua</option>
+              <option value="Centre">Centre</option>
+              <option value="Est">Est</option>
+              <option value="Extrême-Nord">Extrême-Nord</option>
+              <option value="Littoral">Littoral</option>
+              <option value="Nord">Nord</option>
+              <option value="Nord-Ouest">Nord-Ouest</option>
+              <option value="Ouest">Ouest</option>
+              <option value="Sud">Sud</option>
+              <option value="Sud-Ouest">Sud-Ouest</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ville">Ville *</label>
+            <select id="ville" required>
+              <option value="">Sélectionnez d'abord une région</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quartier">Quartier *</label>
+            <select id="quartier" required>
+              <option value="">Sélectionnez d'abord une ville</option>
+            </select>
+          </div>
+
+          <!-- Le reste du formulaire reste inchangé -->
+          <div class="form-group">
+            <label>Méthode de géolocalisation</label>
+            <div class="geo-options">
+              <button type="button" class="geo-btn" id="auto-geo">
+                <span>📍</span> Automatique
+              </button>
+              <button type="button" class="geo-btn" id="manual-geo">
+                <span>✏️</span> Manuelle
+              </button>
+              <button type="button" class="geo-btn" id="map-geo">
+                <span>🗺️</span> Sur la carte
+              </button>
+            </div>
+
+            <div class="map-container" id="map-container">
+              <div id="map"></div>
+            </div>
+
+            <div id="manual-coords" style="display: none; margin-top: 15px">
+              <div style="display: flex; gap: 10px">
+                <div style="flex: 1">
+                  <label for="latitude">Latitude</label>
+                  <input type="text" id="latitude" placeholder="Ex: 4.0511" />
+                </div>
+                <div style="flex: 1">
+                  <label for="longitude">Longitude</label>
+                  <input type="text" id="longitude" placeholder="Ex: 9.7679" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Images *</label>
+            <div class="image-upload" id="image-upload">
+              <p>Cliquez ici ou glissez-déposez vos images</p>
+              <input
+                type="file"
+                id="image-input"
+                multiple
+                accept="image/*"
+                style="display: none"
+              />
+            </div>
+            <div id="image-preview"></div>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            Ajouter à la collection
+          </button>
+        </form>
+      </section>
+
+      <section class="collection-section">
+        <div class="section-header">
+          <h2>Ma Collection</h2>
+          <div class="collection-actions">
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Rechercher par collecteur, région, ville..."
+              class="search-input"
+            />
+            <button id="export-btn" class="action-btn">Exporter JSON</button>
+            <button id="clear-btn" class="action-btn danger">
+              Tout effacer
+            </button>
+          </div>
+        </div>
+        <div id="collection-list" class="collection-grid">
+          <div class="empty-state">
+            <p>Aucune image dans votre collection pour le moment.</p>
+            <p>Commencez par ajouter votre première image ci-dessus.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-content">
+          <img
+            src="images/logo.png"
+            alt="Media Intelligence"
+            class="footer-logo"
+          />
+          <p>
+            Application de Collecte d'Images Géolocalisées -
+            <strong>Media Intelligence</strong> &copy; 2025
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/geo.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Activation du Service Worker - VERSION CORRIGÉE -->
+    <script>
+      if (
+        "serviceWorker" in navigator &&
+        (window.location.protocol === "https:" ||
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+      ) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(function (registration) {
+              console.log(
+                "Service Worker enregistré avec succès:",
+                registration.scope
+              );
+            })
+            .catch(function (error) {
+              console.log(
+                "Service Worker non enregistré (normal en mode fichier):",
+                error.message
+              );
+            });
+        });
+      } else {
+        console.log(
+          "Service Worker non supporté dans ce contexte (mode fichier)"
+        );
+      }
+    </script>
+  </body>
+</html>

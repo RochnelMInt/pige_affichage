@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vérification</title>
+</head>
+<body>
+    <h1>Vérification des fichiers</h1>
+    <div id="status"></div>
+    
+    <script>
+        const files = [
+            'index.html',
+            'style.css', 
+            'sw.js',
+            'js/app.js',
+            'js/utils.js',
+            'js/storage.js',
+            'js/geo.js',
+            'js/ui.js'
+        ];
+        
+        let missingFiles = [];
+        
+        files.forEach(file => {
+            fetch(file)
+                .then(response => {
+                    if (!response.ok) missingFiles.push(file);
+                })
+                .catch(() => missingFiles.push(file));
+        });
+        
+        setTimeout(() => {
+            const status = document.getElementById('status');
+            if (missingFiles.length === 0) {
+                status.innerHTML = '<p style="color: green;">✅ Tous les fichiers sont présents!</p>';
+            } else {
+                status.innerHTML = '<p style="color: red;">❌ Fichiers manquants: ' + missingFiles.join(', ') + '</p>';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

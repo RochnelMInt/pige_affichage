@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collecte Images Cameroun - Version Simple</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Test de l'application</h1>
+    <div id="status">
+        <p>Chargement en cours...</p>
+    </div>
+
+    <script>
+        // Test basique des fonctionnalités
+        const status = document.getElementById('status');
+        
+        // Test de base
+        const tests = {
+            'JavaScript': typeof window !== 'undefined',
+            'LocalStorage': typeof localStorage !== 'undefined',
+            'Geolocation': 'geolocation' in navigator,
+            'FileReader': 'FileReader' in window
+        };
+        
+        let html = '<h2>Résultats des tests :</h2>';
+        Object.keys(tests).forEach(test => {
+            html += `<p class="${tests[test] ? 'success' : 'error'}">${test}: ${tests[test] ? '✅' : '❌'}</p>`;
+        });
+        
+        status.innerHTML = html;
+        
+        // Si tout passe, rediriger vers la vraie app
+        if (Object.values(tests).every(Boolean)) {
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
